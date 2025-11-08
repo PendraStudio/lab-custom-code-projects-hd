@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve any .js file from the directory
+  // Serve .js and .css files from the directory
   const filePath = path.join(__dirname, req.url);
 
   if (req.url.endsWith('.js')) {
@@ -28,6 +28,17 @@ const server = http.createServer((req, res) => {
       }
 
       res.writeHead(200, { 'Content-Type': 'application/javascript' });
+      res.end(data);
+    });
+  } else if (req.url.endsWith('.css')) {
+    fs.readFile(filePath, 'utf8', (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('File not found');
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': 'text/css' });
       res.end(data);
     });
   } else {
