@@ -1,0 +1,12 @@
+{
+  "name": "webflow-live-editor",
+  "version": "1.0.0",
+  "description": "Live HTML/CSS editor for Webflow sites",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["webflow", "editor", "live-coding"],
+  "author": "",
+  "license": "MIT"
+}
