@@ -16,10 +16,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve .js and .css files from the directory
-  const filePath = path.join(__dirname, req.url);
+  // Serve .js files from scripts/ and .css files from styles/
+  let filePath;
 
   if (req.url.endsWith('.js')) {
+    filePath = path.join(__dirname, 'scripts', req.url);
+
     fs.readFile(filePath, 'utf8', (err, data) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -31,6 +33,8 @@ const server = http.createServer((req, res) => {
       res.end(data);
     });
   } else if (req.url.endsWith('.css')) {
+    filePath = path.join(__dirname, 'styles', req.url);
+
     fs.readFile(filePath, 'utf8', (err, data) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });

@@ -14,4 +14,6 @@ git commit -m "$MESSAGE
 
 🤖 Generated with Claude Code"
 
-echo "✅ Committed: $MESSAGE"
+git push
+
+echo "✅ Committed & Pushed: $MESSAGE"
