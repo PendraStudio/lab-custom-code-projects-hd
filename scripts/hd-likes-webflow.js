@@ -50,6 +50,7 @@
   var SUPABASE_URL = 'https://vgzrfiltlhibjbnoifnx.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_CmY2as4W5N_HGg3qUSSouA_oDHesbZJ';
   var SUPABASE_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js';
+  var SUPABASE_LIB_SRI = 'sha384-3wY11tldQ5+yWqAvmTN4XtQvnjoTva0cV15O/O/O5NTtp0ivVopSzLOzsVXWZse9';
   // boost-id (DOM) <-> lijstnaam in de database
   var LIST_DB_NAMES = { m24n: 'centrum', vwpm: 'woonboulevard', vok4: 'streetart', v4dv: 'events' };
   var DB_LIST_IDS = { centrum: 'm24n', woonboulevard: 'vwpm', streetart: 'vok4', events: 'v4dv' };
@@ -260,6 +261,8 @@
       if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
       var s = document.createElement('script');
       s.src = SUPABASE_LIB;
+      s.integrity = SUPABASE_LIB_SRI; // vaste versie: een gewijzigd bestand wordt geweigerd
+      s.crossOrigin = 'anonymous';
       s.onload = function () { resolve(window.supabase); };
       s.onerror = function () { reject(new Error('Supabase laadt niet')); };
       document.head.appendChild(s);
