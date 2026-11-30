@@ -12,11 +12,11 @@
  * Zoeken werkt op de tekst van het kaartje en heeft niets extra's nodig.
  *
  * Filteren heeft de filterwaarde van het kaartje nodig. Die staat in het
- * attribuut data-filter, in de embed met de slug die al in elk kaartje zit:
- *   <input type="hidden" class="jetboost-list-item" value="[slug]" data-filter="[Uitlichten]" />
- * Het veld is "Uitlichten" (centrum), "Uitlichten winkels" (woonboulevard) of
- * "Uitlichten type" (streetart). Zolang een pagina dat attribuut niet heeft,
- * blijven de knoppen daar zoals ze zijn en doen ze niets.
+ * attribuut data-filter op een element binnen het kaartje. In Webflow is dat
+ * het blok .cms-card, met de waarde gekoppeld aan het CMS-veld "Uitlichten"
+ * (centrum), "Uitlichten winkels" (woonboulevard) of "Uitlichten type"
+ * (streetart). Zolang een pagina dat attribuut niet heeft, blijven de knoppen
+ * daar zoals ze zijn en doen ze niets.
  *
  * Een knop filtert op zijn eigen tekst ("Quick Bites"). Wijkt de waarde in het
  * CMS af van de tekst, zet dan data-filter-value="..." op de knop, of vul

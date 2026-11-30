@@ -1,9 +1,11 @@
 // Proef van zoeken en filters. De kaartjes krijgen in deze browser het attribuut data-filter
 // (uit de CMS-export), zoals de aanpassing in de Designer dat straks doet. Aan Webflow verandert niets.
 //   node proef-filters.mjs <pad naar hd-zoeken-filters-webflow.js>      BASE=... kiest het adres
+//   node proef-filters.mjs live      niets wisselen: test het script en de data-filter die het adres zelf uitlevert
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
-const SCRIPT = fs.readFileSync(process.argv[2], 'utf8');
+const LIVE = process.argv[2] === 'live'; // niets wisselen: test wat het adres zelf uitlevert
+const SCRIPT = LIVE ? '' : fs.readFileSync(process.argv[2], 'utf8');
 const MAP = JSON.parse(fs.readFileSync(new URL('./filterwaarden.json', import.meta.url), 'utf8'));
 const BASE = (process.env.BASE || 'https://heerlendoenlive.webflow.io').replace(/\/$/, '');
 const HOST = new URL(BASE).hostname;
@@ -16,6 +18,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
 async function ctxMet({ data = true, ...opts } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1512, height: 900 }, ...opts });
+  if (LIVE) return ctx;
   await ctx.route('https://proef.invalid/hd-zoeken-filters-webflow.js', (r) => r.fulfill({ contentType: 'application/javascript', body: SCRIPT }));
   await ctx.route((url) => url.hostname === HOST, async (route) => {
     if (route.request().resourceType() !== 'document') return route.continue();
@@ -32,10 +35,10 @@ const snap = (page) => page.evaluate(() => {
   const all = [...document.querySelectorAll('[class*="jetboost-list-wrapper-"] .w-dyn-item')].filter((e) => e.querySelector('input.jetboost-list-item'));
   const uniq = [...new Set(all)];
   const vis = uniq.filter((e) => getComputedStyle(e).display !== 'none' && e.offsetParent !== null);
-  return { totaal: uniq.length, zichtbaar: vis.length, slugs: vis.map((e) => e.querySelector('input.jetboost-list-item').value), waarden: [...new Set(vis.map((e) => e.querySelector('input.jetboost-list-item').getAttribute('data-filter')))], actief: [...document.querySelectorAll('.sub-filter-btn.jetboost-filter-active')].map((b) => b.textContent.trim()), scrollY: Math.round(scrollY), url: location.href };
+  return { totaal: uniq.length, zichtbaar: vis.length, slugs: vis.map((e) => e.querySelector('input.jetboost-list-item').value), waarden: [...new Set(vis.map((e) => e.querySelector('[data-filter]')?.getAttribute('data-filter')))], actief: [...document.querySelectorAll('.sub-filter-btn.jetboost-filter-active')].map((b) => b.textContent.trim()), scrollY: Math.round(scrollY), url: location.href };
 });
 const knop = (page, tekst) => page.locator('.sub-filter-btn', { hasText: tekst }).first();
-const verwacht = async (page, waarde) => page.evaluate((w) => [...new Set([...document.querySelectorAll('[class*="jetboost-list-wrapper-"] .w-dyn-item input.jetboost-list-item')])].filter((i) => (i.getAttribute('data-filter') || '').toLowerCase() === w.toLowerCase()).length, waarde);
+const verwacht = async (page, waarde) => page.evaluate((w) => [...new Set([...document.querySelectorAll('[class*="jetboost-list-wrapper-"] .w-dyn-item')])].filter((it) => it.querySelector('input.jetboost-list-item') && (it.querySelector('[data-filter]')?.getAttribute('data-filter') || '').toLowerCase() === w.toLowerCase()).length, waarde);
 
 // ---------------- horeca, desktop
 const ctx = await ctxMet();
@@ -123,7 +126,8 @@ ok('E kaartpagina: script kaapt de kaartfilters niet', await page.evaluate(() =>
 ok('F geen scriptfouten', errs.filter((e) => /HDFilters|hd-zoeken/.test(e)).length === 0, [...new Set(errs)].slice(0, 3).join(' ; '));
 await ctx.close();
 
-// ---------------- zonder data-filter (de pagina zoals hij nu in Webflow staat)
+// ---------------- zonder data-filter (alleen zinvol als de proef zelf het attribuut toevoegt)
+if (!LIVE) {
 const c2 = await ctxMet({ data: false });
 const p2 = await c2.newPage();
 await go(p2, '/horeca');
@@ -137,6 +141,7 @@ await p2.waitForTimeout(700);
 s = await snap(p2);
 ok('G2 zonder data-filter: zoeken werkt wel', s.zichtbaar > 0 && s.zichtbaar < s.totaal, `${s.zichtbaar} van ${s.totaal}`);
 await c2.close();
+}
 
 // ---------------- telefoon
 const c3 = await ctxMet({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
