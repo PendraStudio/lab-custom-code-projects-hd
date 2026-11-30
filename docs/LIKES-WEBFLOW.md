@@ -104,9 +104,17 @@ Niet getest: Safari, Firefox, een echte telefoon.
 
 ## Bestaande fouten van de site (niet van deze scripts)
 
-`node tools/likes-proef/console.mjs` toont wat de site zelf in de console geeft. Stand 30-11-2026:
-- `unpkg.com/split-type@0.3.4/dist/index.umd.js` bestaat niet (404), op elke pagina. Staat in de footer-code
-  onder "Split Type". Niets gebruikt SplitType; de regel kan weg.
-- `http://localhost:54127/style.css` in de head van home en events: een vergeten link uit de ontwikkeling.
-- `s.cdpn.io/.../background-noise.png` geeft 403: de ruis-achtergrond in de head-code laadt niet.
-- `/tour-styles.css` bestaat niet (404) op de drie kaartpagina's.
+`node tools/likes-proef/console.mjs` toont wat de site zelf in de console geeft.
+
+Op 30-11-2026 weggehaald via de Webflow-koppeling, op het testadres teken voor teken nagekeken tegen het origineel
+(alleen de genoemde regels zijn weg):
+- De script-tag `unpkg.com/split-type@0.3.4/dist/index.umd.js` in de footer-code van de site. Het adres gaf 404 op
+  elke pagina en niets gebruikte SplitType.
+- De link `http://localhost:54127/style.css` in de head-code van home en events.
+- De regel `background: url(.../background-noise.png)` bij `.main-content::before` in de head-code van de site. Het
+  beeld gaf 403, dus de ruis-achtergrond was al niet te zien. De rest van de regel staat er nog.
+
+Nog open:
+- `/tour-styles.css` bestaat niet (404) op de drie kaartpagina's. De verwijzing staat niet in de custom code maar
+  wordt door het kaartscript zelf toegevoegd.
+- `citymap-woonboulevard` logt "Vereiste elementen niet gevonden (.citymap-switcher ...)".
