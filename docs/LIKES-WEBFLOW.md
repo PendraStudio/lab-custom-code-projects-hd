@@ -17,11 +17,13 @@ er niet in.
 2. Zet op die plek, in de **head** en **zonder `defer` of `async`**:
 
    ```html
-   <script src="https://cdn.jsdelivr.net/gh/PendraStudio/lab-custom-code-projects-hd@COMMIT/scripts/hd-likes-webflow.js"></script>
+   <script src="https://cdn.jsdelivr.net/gh/PendraStudio/lab-custom-code-projects-hd@7ab403d94454562f86d7a5ff3840ab8c02f3bdf0/scripts/hd-likes-webflow.js" integrity="sha384-QJLzRz4F8/DZVJoKxWf14nxcxrDWPCLXp94KTgpTUTWn3dn+0cvECm7o5LeatCJX" crossorigin="anonymous"></script>
    ```
 
-   Vul bij `COMMIT` de hash in van de commit die je wilt uitleveren. Een vaste hash wijzigt nooit; een nieuwe
-   versie zet je live door de hash in Webflow te vervangen.
+   De hash in het adres is de commit die wordt uitgeleverd; die wijzigt nooit. `integrity` is de controlesom van
+   het bestand: de browser weigert het script als het onderweg is aangepast. Een nieuwe versie zet je live door
+   beide te vervangen. De controlesom maak je met
+   `openssl dgst -sha384 -binary scripts/hd-likes-webflow.js | openssl base64 -A`.
 3. Publiceer eerst naar het webflow.io-adres en test daar. Daarna pas naar heerlendoen.nl.
 
 Zonder `defer` in de head staat het script er vóór de eerste weergave. Op een likes-pagina flitsen dan niet
